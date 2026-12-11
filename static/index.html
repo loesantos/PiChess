@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20382c">
+  <title>PiChess · Xadrez local</title>
+  <link rel="icon" href="/pieces/merida/wn.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark"><img id="brand-piece" src="/pieces/merida/wn.svg" alt=""></span><div>PiChess<span class="brand-sub">XADREZ LOCAL</span></div></div>
+    <div class="top-actions">
+      <span class="connection"><i></i><span id="connection">Conectando…</span></span>
+      <div class="text-size" role="group" aria-label="Tamanho do texto">
+        <button class="ghost" id="text-smaller" title="Diminuir o texto" aria-label="Diminuir o texto">A<small>−</small></button>
+        <button class="ghost" id="text-larger" title="Aumentar o texto" aria-label="Aumentar o texto">A<small>+</small></button>
+      </div>
+      <button class="ghost icon-only" id="sound-toggle" aria-label="Som das peças"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3V9Z"/><path id="sound-on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path id="sound-off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      <button class="ghost" id="open-editor" title="Montar uma posição para jogar ou analisar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4V4Zm2 2v3h3V6H6Zm7-2h7v7h-7V4Zm0 9h7v7h-7v-7Zm2 2v3h3v-3h-3ZM4 13h7v7H4v-7Z"/></svg> <span>Montar posição</span></button>
+      <button class="ghost" id="open-appearance" title="Peças, tabuleiro, texto, animação e som"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg> <span>Aparência</span></button>
+      <button class="primary" id="new-game">＋ Nova partida</button>
+    </div>
+  </header>
+  <main>
+    <section class="play-area" aria-label="Tabuleiro e jogadores">
+      <div class="player-bar" id="top-player">
+        <span class="avatar black-avatar"><img alt=""></span>
+        <div class="player-copy"><strong id="top-name">Motor</strong><span id="top-detail">Pretas</span></div>
+        <div class="captured" id="top-captured" aria-label="Peças capturadas"></div>
+        <span class="turn-pill" id="top-turn"></span>
+      </div>
+      <div class="board-frame" id="board-frame">
+        <div class="eval-bar" id="eval-bar" title="Avaliação do motor (a favor das brancas)" aria-hidden="true">
+          <div class="eval-fill" id="eval-fill"></div><span class="eval-label" id="eval-label"></span>
+        </div>
+        <div class="board-wrap" id="board-wrap">
+          <div id="board" class="board" role="group" aria-label="Tabuleiro de xadrez"></div>
+          <div id="pieces" class="pieces" aria-hidden="true"></div>
+          <svg id="arrows" class="arrows" viewBox="0 0 8 8" aria-hidden="true"><defs><marker id="arrow-head" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2e8b57"/></marker></defs><g id="arrow-layer"></g></svg>
+        </div>
+      </div>
+      <div class="player-bar bottom-player" id="bottom-player">
+        <span class="avatar white-avatar"><img alt=""></span>
+        <div class="player-copy"><strong id="bottom-name">Você</strong><span id="bottom-detail">Brancas</span></div>
+        <div class="captured" id="bottom-captured" aria-label="Peças capturadas"></div>
+        <span class="turn-pill" id="bottom-turn"></span>
+      </div>
+      <div class="board-footer">
+        <button class="quiet" id="flip" title="Inverter tabuleiro (F)">⇅ <span>Inverter</span></button>
+        <div class="navigation"><button id="first" title="Posição inicial" aria-label="Posição inicial">⇤</button><button id="prev" title="Lance anterior (←)" aria-label="Lance anterior">←</button><span id="ply">Posição inicial</span><button id="next" title="Próximo lance (→)" aria-label="Próximo lance">→</button><button id="last" title="Voltar à partida" aria-label="Voltar à partida">⇥</button></div>
+        <button class="quiet live" id="live">● Ao vivo</button>
+      </div>
+    </section>
+    <aside class="sidebar">
+      <section class="status-panel"><div class="eyebrow">A PARTIDA <span id="mode">HUMANO × MOTOR</span></div><h1 id="status-title">Seu próximo lance.</h1><p id="status-text">Escolha os jogadores e comece uma partida.</p><div class="status-note" id="review-note" hidden>Você está revendo uma posição. <button id="return-live">Voltar ao jogo →</button></div></section>
+      <div id="error" role="alert" hidden></div>
+      <div class="match-controls"><button id="pause" disabled>Ⅱ <span>Pausar</span></button><button id="undo" disabled>↶ <span>Desfazer</span></button><button id="download">↓ <span>Salvar PGN</span></button></div>
+      <section class="moves-panel"><div class="panel-heading"><h2>Lances</h2><span id="move-count">0 lances</span></div><div class="move-table" id="moves" aria-label="Histórico de lances"><div class="empty"><span>♞</span><strong>Uma partida começa<br>com uma possibilidade.</strong><p>Os lances aparecerão aqui.</p></div></div><div class="moves-nav" role="group" aria-label="Navegar pelos lances"><button id="nav-first" title="Início da partida (Home)" aria-label="Início da partida"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5h2v14H6V5Zm3.5 7L18 5.5v13L9.5 12Z"/></svg></button><button id="nav-prev" title="Lance anterior (←)" aria-label="Lance anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 12l9-7v14l-9-7Z"/></svg></button><button id="nav-next" title="Próximo lance (→)" aria-label="Próximo lance"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 12l-9 7V5l9 7Z"/></svg></button><button id="nav-last" title="Último lance (End)" aria-label="Último lance"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 5h2v14h-2V5Zm-1.5 7L6 18.5v-13l8.5 6.5Z"/></svg></button></div></section>
+      <section class="engine-panel" id="engine-panel">
+        <div class="panel-heading"><h2 id="engine-heading">Análise do motor</h2><span class="thinking-dots" id="thinking-dots" hidden>● ● ●</span><label class="switch" title="Avaliar continuamente a posição mostrada no tabuleiro"><input type="checkbox" id="analysis-toggle"><i></i>Analisar</label></div>
+        <div class="analysis-controls" id="analysis-controls" hidden><select id="analysis-engine" aria-label="Motor da análise"></select><select id="analysis-multipv" aria-label="Número de variantes"><option value="1">1 variante</option><option value="2">2 variantes</option><option value="3">3 variantes</option><option value="5">5 variantes</option></select></div>
+        <div class="engine-stats"><div><span>Avaliação</span><strong id="score">—</strong></div><div><span>Profundidade</span><strong id="depth">—</strong></div><div><span>Nós / segundo</span><strong id="nps">—</strong></div></div>
+        <ol class="analysis-lines" id="analysis-lines" hidden></ol>
+        <p id="engine-note">Avaliação a favor das brancas · tempo por lance: <span id="think-time">1 s</span></p>
+      </section>
+      <div class="bottom-actions"><button class="quiet" id="resign" disabled>Desistir</button><button class="quiet" id="draw" hidden>Reivindicar empate</button><span>UCI · <span id="engine-count">0</span> motor(es) detectado(s)</span></div>
+    </aside>
+  </main>
+  <footer class="page-footer"><span>Regras do PyChess. Uma interface mais simples.</span><span>Clique ou arraste as peças · ← → (ou Home/End) para rever os lances · F inverte o tabuleiro · A liga a análise</span></footer>
+
+  <dialog id="setup-dialog">
+    <form id="setup-form">
+      <div class="dialog-heading"><div><div class="eyebrow">UM NOVO TABULEIRO</div><h2>Configure sua partida</h2></div><button type="button" class="close-dialog" id="close-setup" aria-label="Fechar">×</button></div>
+      <p class="dialog-intro">Escolha quem joga de cada lado. Você pode enfrentar um motor ou acompanhar dois motores jogando.</p>
+      <div class="player-settings">
+        <fieldset><legend><span class="piece-dot white-dot"></span> Brancas</legend><label for="white-kind">Jogador</label><select id="white-kind"><option value="human">Ser humano</option><option value="engine">Motor UCI</option></select><div class="engine-fields" id="white-engine" hidden><label for="white-choice">Motor</label><select id="white-choice"></select><input id="white-path" placeholder="/caminho/completo/do/motor" autocomplete="off" aria-label="Caminho do executável do motor" hidden><label for="white-skill">Nível do Stockfish <output id="white-level">10</output></label><input id="white-skill" type="range" min="0" max="20" value="10"><div class="range-labels"><span>Mais fácil</span><span>Máximo</span></div></div></fieldset>
+        <fieldset><legend><span class="piece-dot black-dot"></span> Pretas</legend><label for="black-kind">Jogador</label><select id="black-kind"><option value="human">Ser humano</option><option value="engine" selected>Motor UCI</option></select><div class="engine-fields" id="black-engine"><label for="black-choice">Motor</label><select id="black-choice"></select><input id="black-path" placeholder="/caminho/completo/do/motor" autocomplete="off" aria-label="Caminho do executável do motor" hidden><label for="black-skill">Nível do Stockfish <output id="black-level">10</output></label><input id="black-skill" type="range" min="0" max="20" value="10"><div class="range-labels"><span>Mais fácil</span><span>Máximo</span></div></div></fieldset>
+      </div>
+      <div class="start-setting">
+        <div class="start-head"><div><label>Posição inicial</label><p>Comece do zero, da posição que está no tabuleiro ou de uma posição montada por você.</p></div>
+          <div class="segmented" id="start-choices"><button type="button" data-start="standard" class="active">Padrão</button><button type="button" data-start="board">A do tabuleiro</button><button type="button" data-start="custom">Outra…</button></div></div>
+        <div class="start-custom" id="start-custom" hidden>
+          <div class="mini-board" id="fen-preview" aria-hidden="true"></div>
+          <div class="start-fields"><label for="start-fen">Posição em FEN</label><input id="start-fen" spellcheck="false" autocomplete="off" placeholder="cole aqui uma FEN, ex.: 8/8/8/4k3/8/8/4P3/4K3 w - - 0 1">
+            <p class="fen-status" id="start-fen-status"></p>
+            <button type="button" id="edit-start">✎ Montar no tabuleiro…</button></div>
+        </div>
+      </div>
+      <div class="time-setting"><div><label for="seconds">Tempo de cálculo por lance</label><p>Limite de reflexão de cada motor; sem relógio de competição.</p></div><select id="seconds"><option value="0.1">0,1 segundo</option><option value="0.5">0,5 segundo</option><option value="1" selected>1 segundo</option><option value="2">2 segundos</option><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="30">30 segundos</option><option value="60">60 segundos</option></select></div>
+      <p class="setup-help">Para um motor que não está na lista, escolha “Outro executável…” e informe o caminho completo de um executável UCI já configurado. O controle de nível é aplicado aos motores que oferecem “Skill Level”.</p>
+      <p id="setup-error" role="alert" hidden></p>
+      <div class="dialog-footer"><span id="replace-warning">Tudo pronto para o primeiro lance.</span><button type="submit" class="primary" id="start-game">Começar partida →</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="appearance-dialog">
+    <div class="dialog-heading"><div><div class="eyebrow">DO SEU JEITO</div><h2>Aparência</h2></div><button type="button" class="close-dialog" id="close-appearance" aria-label="Fechar">×</button></div>
+    <h3>Peças</h3>
+    <div class="choice-grid" id="set-choices"></div>
+    <h3>Tabuleiro</h3>
+    <div class="choice-grid boards" id="board-choices"></div>
+    <h3>Tamanho do texto</h3>
+    <div class="segmented" id="text-choices"></div>
+    <h3>Movimento das peças</h3>
+    <div class="segmented" id="anim-choices"></div>
+    <h3>Som das peças</h3>
+    <div class="segmented" id="sound-choices"></div>
+    <h3>Tipo de som <small class="h3-note">clique para ouvir</small></h3>
+    <div class="segmented" id="sound-set-choices"></div>
+    <label class="check-row"><input type="checkbox" id="evalbar-toggle"> Mostrar a barra de avaliação ao lado do tabuleiro</label>
+    <p class="setup-help">As escolhas ficam guardadas neste navegador. Créditos das peças em <code>static/pieces/*/LICENSE.txt</code>.</p>
+    <div class="dialog-footer"><span></span><button type="button" class="primary" id="done-appearance">Pronto</button></div>
+  </dialog>
+
+  <dialog id="editor-dialog" class="editor-dialog">
+    <div class="dialog-heading"><div><div class="eyebrow">ESTUDO</div><h2>Montar posição</h2></div><button type="button" class="close-dialog" id="close-editor" aria-label="Fechar">×</button></div>
+    <div class="editor-layout">
+      <div class="editor-board-col">
+        <div class="palette" id="palette-top"></div>
+        <div class="editor-frame"><div class="editor-board" id="editor-board" role="group" aria-label="Tabuleiro do editor"></div></div>
+        <div class="palette" id="palette-bottom"></div>
+      </div>
+      <div class="editor-side">
+        <p class="editor-help">Escolha uma peça e clique nas casas; clicar de novo remove. Arraste uma peça para movê-la, ou para fora do tabuleiro para retirá-la. O botão direito do mouse apaga.</p>
+        <h3>Vez de jogar</h3>
+        <div class="segmented" id="editor-turn"><button type="button" data-turn="w">Brancas</button><button type="button" data-turn="b">Pretas</button></div>
+        <h3>Roques ainda permitidos</h3>
+        <div class="castle-grid">
+          <label class="check-row"><input type="checkbox" data-castle="K"> Brancas O-O</label><label class="check-row"><input type="checkbox" data-castle="Q"> Brancas O-O-O</label>
+          <label class="check-row"><input type="checkbox" data-castle="k"> Pretas O-O</label><label class="check-row"><input type="checkbox" data-castle="q"> Pretas O-O-O</label>
+        </div>
+        <h3>Tabuleiro</h3>
+        <div class="editor-tools"><button type="button" id="editor-start">Posição inicial</button><button type="button" id="editor-clear">Só os reis</button><button type="button" id="editor-current">Da partida</button><button type="button" id="editor-flip">⇅ Inverter</button></div>
+        <label for="editor-fen" class="fen-label">FEN</label><input id="editor-fen" spellcheck="false" autocomplete="off">
+        <p class="fen-status" id="editor-status"></p>
+      </div>
+    </div>
+    <div class="dialog-footer editor-footer"><button type="button" class="quiet" id="editor-cancel">Cancelar</button>
+      <div class="editor-actions"><button type="button" id="editor-play">♟ Jogar a partir daqui…</button><button type="button" class="primary" id="editor-analyze">Analisar esta posição →</button><button type="button" class="primary" id="editor-use" hidden>Usar esta posição</button></div></div>
+  </dialog>
+  <dialog id="promotion-dialog"><h2>Promover peão</h2><p>Escolha a nova peça.</p><div id="promotion-options"></div><button class="quiet" id="cancel-promotion">Cancelar</button></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

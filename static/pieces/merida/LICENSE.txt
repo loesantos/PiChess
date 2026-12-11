@@ -1,0 +1,3 @@
+Peças "Merida", de Armando Hernandez Marroquin.
+Licença: GNU GPL versão 2 ou posterior (https://www.gnu.org/licenses/gpl-2.0.txt).
+Arquivos SVG obtidos do projeto Lichess (https://github.com/lichess-org/lila, public/piece/merida).
